@@ -3,7 +3,7 @@ import { SchoolStructureData } from "@/lib/types/schoolType";
 export const mockSchoolStructure: SchoolStructureData = {
   school: {
     id: 1,
-    name: "SDN Anak Tumbuh 01",
+    name: "SDN Anak Hebat 01",
     address: "Jl. Merdeka No. 10, Bandung",
     status: "active",
   },

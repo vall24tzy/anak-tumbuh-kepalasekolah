@@ -7,5 +7,5 @@ export const mockUser: User = {
   role: "headmaster",
   name: "Dr. H. Ahmad Sanusi, M.Pd",
   nip: "196501011990011001",
-  school: { id: 1, name: "SDN Anak Tumbuh 01" },
+  school: { id: 1, name: "SDN Anak Hebat 01" },
 };
