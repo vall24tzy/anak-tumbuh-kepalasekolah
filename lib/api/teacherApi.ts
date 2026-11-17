@@ -72,9 +72,10 @@ export async function addTeacherApi(payload: AddTeacherPayload): Promise<ApiResu
   return placed.ok ? done(message) : done(message, `Guru belum ditempatkan ke rombel: ${placed.error.message}`);
 }
 
-// Ubah penempatan rombel guru. Backend belum punya endpoint ubah nama/NIP
-// guru; di mode data dummy keduanya ikut diubah, di backend asli diabaikan
-// (UI menonaktifkan input-nya).
+// Ubah nama/gender guru lewat PATCH /teachers/{id} (hanya Kepala Sekolah
+// sekolahnya; guru nonaktif 409 teacher_inactive_readonly), lalu ubah
+// penempatan rombel. NIP tidak bisa diubah di backend; di mode data dummy
+// ikut diubah.
 export async function updateTeacherApi(payload: UpdateTeacherPayload): Promise<ApiResult<MutationOutcome>> {
   if (isMockEnabled()) {
     await mockDelay();
@@ -82,12 +83,26 @@ export async function updateTeacherApi(payload: UpdateTeacherPayload): Promise<A
     if (teacher) {
       teacher.name = payload.name;
       teacher.nip = payload.nip;
+      teacher.gender = payload.gender;
     }
     if ((payload.current_class_group_id ?? null) !== (payload.class_group_id ?? null)) {
       if (payload.current_class_group_id) mockSetRombelTeacher(payload.current_class_group_id, null);
       if (payload.class_group_id) mockSetRombelTeacher(payload.class_group_id, payload.id);
     }
     return done("Data guru berhasil diperbarui (data dummy)");
+  }
+
+  if (payload.name !== payload.current_name || payload.gender !== payload.current_gender) {
+    const patched = await apiRequest<ApiTeacher>(`/teachers/${payload.id}`, {
+      method: "PATCH",
+      body: { name: payload.name, gender: payload.gender },
+    });
+    if (!patched.ok) return patched;
+  }
+
+  // Tidak ada perubahan penempatan: selesai di sini.
+  if ((payload.current_class_group_id ?? null) === (payload.class_group_id ?? null)) {
+    return done("Data guru berhasil diperbarui");
   }
 
   let newRombel: { id: number; academic_year_id: number } | null = null;
@@ -141,7 +156,7 @@ export async function downloadTeacherImportTemplateApi(): Promise<ApiResult<Down
   return apiDownload("/teachers/import/template");
 }
 
-// POST /teachers/import (multipart, file .xlsx maksimal 5 MB). SATU langkah:
+// POST /teachers/import (multipart, file .xlsx maksimal 4 MB). SATU langkah:
 // backend langsung memproses dan hasilnya ada di response; baris yang valid
 // tetap tersimpan walau ada baris lain yang ditolak.
 export async function importTeachersApi(file: File): Promise<ApiResult<TeacherImportResult>> {

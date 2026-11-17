@@ -105,14 +105,15 @@ export async function getSchoolStructureApi(): Promise<ApiResult<SchoolStructure
   };
 }
 
-// Edit nama sekolah: BELUM ADA endpoint di backend. Hanya berjalan di mode
+// Edit nama sekolah: PATCH /schools/{id} hanya untuk Super Admin (Kepala
+// Sekolah mendapat 403). Hanya berjalan di mode
 // data dummy; UI menyembunyikan tombolnya saat memakai backend asli.
 export async function updateSchoolApi(payload: EditSchoolPayload): Promise<ApiResult<MutationOutcome>> {
   if (!isMockEnabled()) {
     return {
       ok: false,
       status: 501,
-      error: { code: "not_implemented", message: "Edit nama sekolah belum tersedia di server.", details: [] },
+      error: { code: "not_implemented", message: "Nama sekolah hanya dapat diubah oleh Super Admin.", details: [] },
     };
   }
 

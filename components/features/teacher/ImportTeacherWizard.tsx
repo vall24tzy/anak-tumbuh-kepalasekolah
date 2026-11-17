@@ -80,7 +80,7 @@ function ImportTeacherWizard({ onClose }: ImportTeacherWizardProps) {
         <div className="space-y-3">
           <FileInput
             accept=".xlsx"
-            description={`Format .xlsx (kolom: Nama Lengkap, NIP, Gender), maksimal 5 MB dan ${IMPORT_MAX_ROWS} baris per file. File yang lebih besar harus dipecah.`}
+            description={`Format .xlsx (kolom: Nama Lengkap, NIP, Gender), maksimal 4 MB dan ${IMPORT_MAX_ROWS} baris per file. File yang lebih besar harus dipecah.`}
             onFileSelect={handleFileSelect}
           />
 

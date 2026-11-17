@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
 import { clearSaveFeedback, updateTeacher } from "@/redux/features/teacher/teacherSlice";
 import useSchoolStructure from "@/hook/useSchoolStructure";
-import { Teacher } from "@/lib/types/teacherType";
+import { Teacher, TeacherGender } from "@/lib/types/teacherType";
 import { gradeLevelToLabel } from "@/lib/utils/mappers";
 import { isMockEnabled } from "@/lib/utils/mock";
 import TextInput from "@/components/ui/Input/TextInput";
@@ -22,6 +22,7 @@ type EditTeacherModalProps = {
 export default function EditTeacherModal({ teacher, onClose }: EditTeacherModalProps) {
   const [name, setName] = useState(teacher.name);
   const [nip, setNip] = useState(teacher.nip);
+  const [gender, setGender] = useState<TeacherGender>(teacher.gender);
   const [classGroupId, setClassGroupId] = useState(
     teacher.class_group_id ? String(teacher.class_group_id) : ""
   );
@@ -30,9 +31,10 @@ export default function EditTeacherModal({ teacher, onClose }: EditTeacherModalP
   const dispatch = useDispatch<AppDispatch>();
   const { saving, saveError } = useSelector((state: RootState) => state.teacher);
 
-  // Backend belum punya endpoint ubah nama/NIP guru: input hanya bisa diubah
-  // di mode data dummy. Yang bisa diubah di backend asli hanya penempatan rombel.
-  const canEditIdentity = isMockEnabled();
+  // Backend: PATCH /teachers/{id} hanya untuk name dan gender (guru aktif).
+  // NIP hanya bisa diubah di mode data dummy.
+  const canEditNip = isMockEnabled();
+  const canEditProfile = teacher.status === "active";
 
   // Penugasan hanya bisa dipindah dalam tahun ajaran yang sama.
   const activeYearId = structure?.academic_years.find((year) => year.is_active)?.id;
@@ -52,6 +54,9 @@ export default function EditTeacherModal({ teacher, onClose }: EditTeacherModalP
         id: teacher.id,
         name: name.trim(),
         nip: nip.trim(),
+        gender,
+        current_name: teacher.name,
+        current_gender: teacher.gender,
         class_group_id: classGroupId ? Number(classGroupId) : null,
         current_assignment_id: teacher.assignment_id,
         current_class_group_id: teacher.class_group_id,
@@ -64,9 +69,9 @@ export default function EditTeacherModal({ teacher, onClose }: EditTeacherModalP
     <BaseModal
       title="Edit Guru"
       subtitle={
-        canEditIdentity
-          ? "Ubah data guru dan penempatan rombel."
-          : "Nama dan NIP belum bisa diubah dari sini; kamu bisa mengubah penempatan rombel."
+        canEditProfile
+          ? "Ubah nama, jenis kelamin, dan penempatan rombel. NIP tidak bisa diubah."
+          : "Guru nonaktif tidak bisa diedit."
       }
       onClose={onClose}
     >
@@ -76,7 +81,7 @@ export default function EditTeacherModal({ teacher, onClose }: EditTeacherModalP
           name="edit-nip"
           value={nip}
           required
-          disabled={!canEditIdentity}
+          disabled={!canEditNip}
           onChange={(e) => setNip(e.target.value)}
         />
         <TextInput
@@ -84,8 +89,19 @@ export default function EditTeacherModal({ teacher, onClose }: EditTeacherModalP
           name="edit-name"
           value={name}
           required
-          disabled={!canEditIdentity}
+          disabled={!canEditProfile}
           onChange={(e) => setName(e.target.value)}
+        />
+        <SelectInput
+          label="Jenis Kelamin"
+          name="edit-gender"
+          value={gender}
+          disabled={!canEditProfile}
+          onChange={(e) => setGender(e.target.value as TeacherGender)}
+          options={[
+            { label: "Laki-laki", value: "laki-laki" },
+            { label: "Perempuan", value: "perempuan" },
+          ]}
         />
         <SelectInput
           label="Penempatan Rombel"

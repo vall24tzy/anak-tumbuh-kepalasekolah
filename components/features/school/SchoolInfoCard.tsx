@@ -41,7 +41,7 @@ function SchoolInfoCard({ school }: SchoolInfoCardProps) {
           </div>
         </div>
 
-        {/* Belum ada endpoint edit sekolah di backend: tombol hanya tampil di mode dummy. */}
+        {/* PATCH /schools/{id} hanya untuk Super Admin (kepsek 403): tombol hanya tampil di mode dummy. */}
         {isMockEnabled() && (
           <button
             type="button"

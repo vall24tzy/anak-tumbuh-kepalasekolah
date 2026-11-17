@@ -25,12 +25,16 @@ export type AddTeacherPayload = {
   class_group_id: number | null;
 };
 
-// Ubah penempatan rombel guru. Nama/NIP belum bisa diubah di backend
-// (hanya berlaku di mode data dummy).
+// Ubah data guru. Backend (PATCH /teachers/{id}, Contract v1.3) hanya
+// menerima name dan gender; NIP tidak bisa diubah (422 protected_field).
+// Penempatan rombel lewat penugasan terpisah.
 export type UpdateTeacherPayload = {
   id: number;
   name: string;
   nip: string;
+  gender: TeacherGender;
+  current_name: string;
+  current_gender: TeacherGender;
   class_group_id: number | null;
   current_assignment_id: number | null;
   current_class_group_id: number | null;

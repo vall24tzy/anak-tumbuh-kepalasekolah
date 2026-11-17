@@ -1,5 +1,5 @@
 // Import Guru via Excel (API Contract v1.2): SATU langkah.
-// POST /teachers/import (file .xlsx maksimal 5 MB, kolom: Nama Lengkap, NIP,
+// POST /teachers/import (file .xlsx maksimal 4 MB, kolom: Nama Lengkap, NIP,
 // Gender). Backend memvalidasi dan menyimpan langsung (sinkron); baris yang
 // gagal dilaporkan di `errors`, baris yang valid tetap tersimpan.
 export type TeacherImportError = {

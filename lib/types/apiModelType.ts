@@ -45,4 +45,8 @@ export type ApiHeadmasterDashboard = {
     student_count: number;
     average_submitted_today: number;
   }[];
+  // Contract v1.3 (INTEG-DASHHM-001): total sekolah dari backend.
+  total_siswa?: number;
+  total_guru?: number;
+  total_rombel?: number;
 };
