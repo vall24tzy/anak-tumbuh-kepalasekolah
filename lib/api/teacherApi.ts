@@ -179,5 +179,10 @@ export async function importTeachersApi(file: File): Promise<ApiResult<TeacherIm
 
   const formData = new FormData();
   formData.append("file", file);
-  return apiRequest<TeacherImportResult>("/teachers/import", { method: "POST", body: formData });
+  // Waktu tunggu lebih panjang: server menyimpan seluruh baris dalam satu permintaan.
+  return apiRequest<TeacherImportResult>("/teachers/import", {
+    method: "POST",
+    body: formData,
+    timeoutMs: 60_000,
+  });
 }
