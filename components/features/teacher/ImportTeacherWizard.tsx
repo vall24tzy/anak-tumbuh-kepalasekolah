@@ -6,7 +6,7 @@ import { AppDispatch, RootState } from "@/redux/store";
 import { importTeachers, resetTeacherImportWizard } from "@/redux/features/teacher/teacherSlice";
 import { downloadTeacherImportTemplateApi } from "@/lib/api/teacherApi";
 import { saveBlob } from "@/lib/utils/download";
-import { IMPORT_MAX_ROWS, validateImportFile } from "@/lib/utils/importFile";
+import { validateImportFile } from "@/lib/utils/importFile";
 import { isMockEnabled } from "@/lib/utils/mock";
 import FileInput from "@/components/ui/File/FileInput";
 import PrimaryButton from "@/components/ui/Button/PrimaryButton";
@@ -80,7 +80,7 @@ function ImportTeacherWizard({ onClose }: ImportTeacherWizardProps) {
         <div className="space-y-3">
           <FileInput
             accept=".xlsx"
-            description={`Format .xlsx (kolom: Nama Lengkap, NIP, Gender), maksimal 4 MB dan ${IMPORT_MAX_ROWS} baris per file. File yang lebih besar harus dipecah.`}
+            description={`Format .xlsx (kolom: Nama Lengkap, NIP, Gender), maksimal 4 MB. Jumlah baris per file juga dibatasi server.`}
             onFileSelect={handleFileSelect}
           />
 
